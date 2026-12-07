@@ -3,8 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#050e05">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Invitación · Conferencia No Le Bajes · 17 de enero 2027</title>
 <meta name="description" content="Estás invitado a la Conferencia No Le Bajes: Los 4 pilares del éxito, con Ramón Tavárez. 17 de enero 2027, Hotel Catalonia, Santo Domingo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,10 +37,12 @@
 
   /* ---------- Desktop backdrop (invitación al centro, estilo tarjeta móvil) ---------- */
   .backdrop{
-    position:fixed;inset:0;z-index:-1;
+    display:none;position:fixed;inset:0;z-index:-1;
     background:linear-gradient(rgba(3,8,3,.82),rgba(3,8,3,.92)),var(--bg-img) center/cover no-repeat;
   }
   .backdrop::after{content:"";position:absolute;inset:0;backdrop-filter:blur(6px)}
+  /* El fondo fijo solo en pantallas anchas: en el celular Safari lo usaria para pintar de negro sus barras */
+  @media (min-width:520px){ .backdrop{display:block} }
   .card{
     max-width:480px;margin:0 auto;min-height:100vh;
     background:var(--paper);
@@ -471,6 +471,7 @@
   const musicBtn = document.getElementById('musicBtn');
   document.getElementById('openBtn').addEventListener('click', () => {
     cover.classList.add('opened');
+    setTimeout(() => { cover.style.display = 'none'; }, 1050);
     document.body.classList.remove('locked');
     document.body.classList.add('open');
     window.scrollTo(0,0);
