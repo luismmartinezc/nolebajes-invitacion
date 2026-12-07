@@ -2,7 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050e05">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Invitación · Conferencia No Le Bajes · 17 de enero 2027</title>
 <meta name="description" content="Estás invitado a la Conferencia No Le Bajes: Los 4 pilares del éxito, con Ramón Tavárez. 17 de enero 2027, Hotel Catalonia, Santo Domingo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,7 +29,7 @@
   body{
     font-family:"Open Sans",Arial,sans-serif;
     color:var(--ink);
-    background:var(--dark-3);
+    background:var(--dark);
     -webkit-font-smoothing:antialiased;
   }
   body.locked{overflow:hidden}
@@ -60,7 +62,7 @@
     background:linear-gradient(180deg,rgba(5,14,5,.35) 0%,rgba(5,14,5,.55) 45%,rgba(3,8,3,.97) 85%),var(--photo) center top/cover no-repeat;
     color:var(--white);text-align:center;
     display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-    padding:40px 28px 56px;
+    padding:calc(40px + env(safe-area-inset-top)) 28px calc(56px + env(safe-area-inset-bottom));
   }
   .cover-logo{width:96px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
   .cover small{display:block;letter-spacing:.35em;font-size:.72rem;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
@@ -100,9 +102,9 @@
 
   /* Hero */
   .hero{
-    min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;
+    min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;
     background:linear-gradient(180deg,rgba(5,14,5,.15) 0%,rgba(5,14,5,.6) 45%,var(--dark) 92%),var(--photo) center top/cover no-repeat;
-    color:var(--white);padding-bottom:64px;
+    color:var(--white);padding-top:calc(72px + env(safe-area-inset-top));padding-bottom:calc(104px + env(safe-area-inset-bottom));
   }
   .hero .title-big{font-size:4rem}
   .date-line{font-family:"Bebas Neue";font-size:1.6rem;letter-spacing:.2em;margin-top:6px}
@@ -217,7 +219,7 @@
 
   /* ---------- Barra inferior + música ---------- */
   .navbar{
-    position:fixed;left:50%;bottom:14px;transform:translate(-50%,140%);
+    position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,140%);
     width:calc(100% - 28px);max-width:440px;z-index:50;
     display:flex;justify-content:space-around;
     background:rgba(5,14,5,.88);backdrop-filter:blur(10px);
@@ -229,7 +231,7 @@
   .navbar a svg{width:20px;height:20px;stroke:currentColor}
   .navbar a.active{color:var(--white);background:rgba(255,119,0,.9)}
   .music{
-    position:fixed;right:max(16px,calc(50% - 224px));bottom:96px;z-index:51;
+    position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(96px + env(safe-area-inset-bottom));z-index:51;
     width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;
     background:var(--orange);display:none;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3)
   }
@@ -371,28 +373,6 @@
     </div>
   </section>
 
-  <!-- ================= BOLETAS ================= -->
-  <section class="darker" id="boletas">
-    <div class="reveal">
-      <span class="eyebrow">Asegura tu lugar</span>
-      <h2 class="h2">Tu <em>boleta</em></h2>
-    </div>
-    <div class="ticket reveal d1">
-      <div class="ticket-top">
-        <div class="bebas" style="color:var(--white)">No Le Bajes · 2027</div>
-        <p>Los 4 pilares del éxito · 17 ENE · 9:00 AM<br>Hotel Catalonia, Santo Domingo</p>
-      </div>
-      <div class="ticket-sep"></div>
-      <div class="ticket-bottom">
-        <div class="raffle">
-          <div class="plane"><svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
-          <div>Compra tu boleta y participa en la <b>rifa de un boleto aéreo con Arajet</b>.</div>
-        </div>
-        <a class="btn" style="width:100%" target="_blank" rel="noopener" href="https://forms.gle/5qd3WSQ2Vnf1PbPh8">Compra ahora</a>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= RSVP ================= -->
   <section id="rsvp">
     <div class="reveal">
@@ -469,7 +449,6 @@
   <a href="#inicio" class="active"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 11l9-8 9 8v10H3z"/></svg>Inicio</a>
   <a href="#conferencista"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Ramón</a>
   <a href="#evento"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Evento</a>
-  <a href="#boletas"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z"/></svg>Boletas</a>
   <a href="#rsvp"><svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>RSVP</a>
 </nav>
 
