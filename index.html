@@ -522,7 +522,7 @@
   // ---------- RSVP + muro ----------
   // Pega aquí la URL de la aplicación web de Google Apps Script (termina en /exec).
   // Mientras esté vacía, las confirmaciones solo se guardan en el navegador de cada persona.
-  const SHEET_URL = '';
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyDKHU-pWvjauYJi2i9qTqCxA0gv3iEY2A3AeOdY8iFJo9qW9GEVif2K1yFHEaTf931/exec';
 
   const KEY = 'nlb-rsvp-2027';
   const seed = [
@@ -550,7 +550,7 @@
   async function loadRemote(){
     if (!SHEET_URL) return;
     try {
-      const r = await fetch(SHEET_URL, {cache:'no-store'});
+      const r = await fetch(SHEET_URL, {cache:'no-store', credentials:'omit'});
       const data = await r.json();
       if (Array.isArray(data)) { remote = data; render(); }
     } catch (err) { /* sin conexión con la hoja: se queda lo local */ }
@@ -577,7 +577,10 @@
     if (SHEET_URL) {
       try {
         // no-cors: Google no deja leer la respuesta, pero la fila sí se guarda en la hoja
-        await fetch(SHEET_URL, {method:'POST', mode:'no-cors', body:new URLSearchParams(entry)});
+        // Ojo: Google reserva los nombres "c" y "sid"; por eso la cantidad va como "personas"
+        const body = new URLSearchParams({n:entry.n, a:entry.a, personas:String(entry.c), m:entry.m, id:entry.id}).toString();
+        await fetch(SHEET_URL, {method:'POST', mode:'no-cors', credentials:'omit',
+          headers:{'Content-Type':'application/x-www-form-urlencoded'}, body});
       } catch (err) { /* se queda guardada localmente */ }
     }
     render();
