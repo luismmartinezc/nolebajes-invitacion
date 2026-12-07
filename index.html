@@ -64,7 +64,7 @@
     display:flex;flex-direction:column;align-items:center;
     padding:0 28px calc(48px + env(safe-area-inset-bottom));
   }
-  .cover-logo{position:absolute;z-index:2;top:calc(24px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:96px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
+  .cover-logo{position:absolute;z-index:2;top:calc(24px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:150px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
   .cover-content{margin-top:auto;position:relative;z-index:1}
   /* Foto arriba a todo lo ancho; el texto empieza debajo de la cara */
   .cover-inner::before,.hero::before{
@@ -224,7 +224,7 @@
   .social a:hover{transform:translateY(-3px)}
   .social svg{width:20px;height:20px;fill:var(--white)}
   .foot{font-size:.7rem;letter-spacing:.2em;color:var(--muted);margin-top:40px;text-transform:uppercase}
-  .foot img{width:70px;margin:0 auto 14px;opacity:.9}
+  .foot img{width:130px;margin:0 auto 14px;opacity:.9}
 
   /* ---------- Barra inferior + música ---------- */
   .navbar{
@@ -268,7 +268,7 @@
 <!-- ================= PORTADA ================= -->
 <div class="cover" id="cover">
   <div class="cover-inner">
-    <img class="cover-logo" src="https://nolebajes.net/storage/2024/10/logo-oficial.webp" alt="No Le Bajes">
+    <img class="cover-logo" src="img/logo.png" alt="No Le Bajes">
     <div class="photo-space"></div>
     <div class="cover-content">
       <small>Invitación especial</small>
@@ -449,7 +449,7 @@
       <a href="https://www.facebook.com/share/1CVzu9UTMw/?mibextid=wwXIfr" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8V6.1c0-.9.2-1.4 1.6-1.4H17V2h-2.6C11.3 2 10.3 3.6 10.3 6.3V8H8v3h2.3v11H14V11h2.7l.4-3z"/></svg></a>
     </div>
     <div class="foot">
-      <img src="https://nolebajes.net/storage/2024/10/sector1.webp" alt="No Le Bajes">
+      <img src="img/logo.png" alt="No Le Bajes">
       2027 · No Le Bajes by Ramón Tavárez
     </div>
   </section>
@@ -519,20 +519,27 @@
   }), {rootMargin:'-45% 0px -50% 0px'});
   secs.forEach(s => s && navIo.observe(s));
 
-  // ---------- RSVP + muro (demo: se guarda en este navegador) ----------
+  // ---------- RSVP + muro ----------
+  // Pega aquí la URL de la aplicación web de Google Apps Script (termina en /exec).
+  // Mientras esté vacía, las confirmaciones solo se guardan en el navegador de cada persona.
+  const SHEET_URL = '';
+
   const KEY = 'nlb-rsvp-2027';
   const seed = [
-    {n:'Equipo No Le Bajes', a:'si', c:1, m:'¡Te esperamos! Dios, salud, familia y trabajo duro. 🔥'}
+    {n:'Equipo No Le Bajes', a:'si', c:1, m:'¡Te esperamos! Dios, salud, familia y trabajo duro. 🔥', id:'seed'}
   ];
+  let remote = [];
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
-  const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function render(){
-    const list = load().concat(seed);
+    const ids = new Set(remote.map(x => x.id));
+    const mine = load().filter(x => !ids.has(x.id));          // las mías que aún no llegan a la hoja
+    const list = mine.concat(remote).concat(seed);
     const wall = document.getElementById('wall');
     if (!list.length){ wall.innerHTML = '<div class="empty">Sé el primero en dejar un mensaje.</div>'; return; }
     wall.innerHTML = list.map(x => `
       <div class="msg">
-        <div class="avatar">${esc(x.n.trim()[0]||'?').toUpperCase()}</div>
+        <div class="avatar">${esc((String(x.n).trim()[0]||'?').toUpperCase())}</div>
         <div>
           <b>${esc(x.n)}</b>
           <span class="tag ${x.a==='si'?'':'no'}">${x.a==='si' ? 'Asistirá' + (x.c>1?' · '+x.c+' personas':'') : 'No podrá asistir'}</span>
@@ -540,24 +547,46 @@
         </div>
       </div>`).join('');
   }
+  async function loadRemote(){
+    if (!SHEET_URL) return;
+    try {
+      const r = await fetch(SHEET_URL, {cache:'no-store'});
+      const data = await r.json();
+      if (Array.isArray(data)) { remote = data; render(); }
+    } catch (err) { /* sin conexión con la hoja: se queda lo local */ }
+  }
   render();
-  document.getElementById('rsvpForm').addEventListener('submit', e => {
+  loadRemote();
+
+  const form = document.getElementById('rsvpForm');
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const name = document.getElementById('fName');
     if (!name.value.trim()){ name.focus(); name.style.borderColor = '#e0452b'; return; }
     name.style.borderColor = '';
     const entry = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
       n: name.value.trim(),
       a: document.querySelector('input[name=att]:checked').value,
       c: +document.getElementById('fCount').value,
       m: document.getElementById('fMsg').value.trim()
     };
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Enviando…';
     const list = load(); list.unshift(entry); localStorage.setItem(KEY, JSON.stringify(list));
+    if (SHEET_URL) {
+      try {
+        // no-cors: Google no deja leer la respuesta, pero la fila sí se guarda en la hoja
+        await fetch(SHEET_URL, {method:'POST', mode:'no-cors', body:new URLSearchParams(entry)});
+      } catch (err) { /* se queda guardada localmente */ }
+    }
     render();
-    e.target.reset();
+    form.reset();
+    btn.disabled = false; btn.textContent = 'Enviar';
     const ok = document.getElementById('formOk'); ok.style.display = 'block';
     setTimeout(() => ok.style.display = 'none', 4000);
     document.getElementById('muro').scrollIntoView({behavior:'smooth'});
+    setTimeout(loadRemote, 2500);
   });
 })();
 </script>
