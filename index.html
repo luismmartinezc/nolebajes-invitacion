@@ -111,7 +111,7 @@
   .hero{
     min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
     background:var(--dark);overflow:hidden;
-    color:var(--white);padding-top:0;padding-bottom:calc(104px + env(safe-area-inset-bottom));
+    color:var(--white);padding-top:0;padding-bottom:calc(150px + env(safe-area-inset-bottom));
   }
   .hero > *{position:relative;z-index:1}
   .hero > .photo-space + .reveal{margin-top:auto}
@@ -217,25 +217,6 @@
   .result .shout span{color:var(--orange)}
   .result .btn-row{margin-top:20px}
 
-  /* 12 · Muro */
-  .wall-title{margin-top:44px;font-size:1.9rem}
-  .wall-sub{font-size:.88rem;line-height:1.6;color:var(--muted);margin-top:8px}
-  .wall{display:flex;flex-direction:column;gap:12px;margin-top:22px;max-height:480px;overflow-y:auto;text-align:left;padding-right:4px}
-  .msg{display:flex;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px}
-  .avatar{flex:none;width:40px;height:40px;border-radius:50%;background:var(--orange);color:var(--white);display:grid;place-items:center;font-family:"Bebas Neue";font-size:1.3rem}
-  .msg b{display:block;font-size:.88rem;color:var(--white);margin-bottom:4px}
-  .msg p{font-size:.86rem;line-height:1.55;color:var(--muted)}
-  .empty{color:var(--muted);font-size:.9rem;line-height:1.6;text-align:center;padding:22px 10px;border:1px dashed rgba(255,255,255,.18);border-radius:16px}
-  .form-ok{display:none;background:rgba(255,119,0,.14);color:var(--white);padding:14px;border-radius:12px;font-size:.88rem;text-align:center}
-
-  /* Consultoría */
-  .consult-img{
-    width:100%;margin:24px 0;border-radius:22px;aspect-ratio:4/5;
-    object-fit:contain;object-position:center bottom;padding-top:24px;
-    background:radial-gradient(circle at 50% 35%,rgba(255,119,0,.35),transparent 60%),linear-gradient(180deg,var(--dark-2),var(--dark));
-    box-shadow:0 20px 40px rgba(5,14,5,.25);
-  }
-
   /* Cierre */
   .closing{
     background:linear-gradient(180deg,var(--dark-3) 0%,rgba(3,8,3,.75) 100%),var(--bg-img) center/cover no-repeat;
@@ -272,6 +253,18 @@
   }
   .intro-sound svg{width:20px;height:20px;stroke:#fff}
 
+  /* Aviso de "desliza" */
+  .scroll-hint{
+    position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:49;display:none;flex-direction:column;align-items:center;gap:2px;
+    color:var(--white);font-size:.66rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;
+    text-shadow:0 2px 10px rgba(0,0,0,.6);pointer-events:none;transition:opacity .4s;
+  }
+  body.open .scroll-hint{display:flex}
+  body.scrolled .scroll-hint{opacity:0}
+  .scroll-hint svg{width:26px;height:26px;stroke:var(--orange);animation:bob 1.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+
   /* ---------- Barra inferior + música ---------- */
   .navbar{
     position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,140%);
@@ -301,7 +294,7 @@
   .reveal.d1{transition-delay:.12s}.reveal.d2{transition-delay:.24s}.reveal.d3{transition-delay:.36s}
   @media (prefers-reduced-motion:reduce){
     .reveal{opacity:1;transform:none;transition:none}
-    .pulse,.music.playing{animation:none}
+    .pulse,.music.playing,.scroll-hint svg{animation:none}
     .cover{transition:none}
   }
   @media (max-width:360px){.title-big{font-size:3.6rem}.pillars{grid-template-columns:1fr}}
@@ -473,7 +466,7 @@
       <div>
         <label for="fMsg">Deja tu mensaje <span class="opt">(opcional)</span></label>
         <textarea id="fMsg" maxlength="300" placeholder="Para mí, No Le Bajes significa..."></textarea>
-        <p class="note" style="text-align:left;margin-top:6px">Tu mensaje y tu nombre aparecerán en el muro de la invitación. Tus datos y tu respuesta de asistencia no se publican.</p>
+        <p class="note" style="text-align:left;margin-top:6px">Tu mensaje le llegará a Ramón y a su equipo.</p>
       </div>
       <div class="error" id="rsvpError">Revisa los campos marcados en rojo.</div>
       <button class="btn" type="submit">Enviar confirmación</button>
@@ -503,29 +496,6 @@
     </div>
   </section>
 
-  <!-- ================= MURO DE MENSAJES ================= -->
-  <section class="dark" id="muro">
-    <div class="reveal">
-      <span class="eyebrow">Muro de apoyo</span>
-      <h2 class="h2">Palabras que <em>no le bajan</em></h2>
-    </div>
-    <div class="reveal d1" id="wallCta" style="margin-top:22px">
-      <a class="btn" href="#rsvp">Dejar mi mensaje al confirmar</a>
-    </div>
-    <div class="wall" id="wall"></div>
-  </section>
-
-  <!-- ================= CONSULTORÍA ================= -->
-  <section id="consultoria">
-    <div class="reveal">
-      <span class="eyebrow">Uno a uno</span>
-      <h2 class="h2" style="color:var(--dark)">Agenda una <em>consultoría</em></h2>
-      <p class="lead">Conversa directamente con Ramón sobre tu negocio o proyecto.</p>
-    </div>
-    <img class="consult-img reveal d1" src="img/ramon-recorte.webp" alt="Agenda una consultoría con Ramón Tavárez" loading="lazy">
-    <a class="btn navy reveal d2" target="_blank" rel="noopener" href="https://forms.gle/b57P8f4pYnf2Hgue7">Agendar aquí</a>
-  </section>
-
   <!-- ================= CIERRE ================= -->
   <section class="closing">
     <div class="reveal">
@@ -544,6 +514,12 @@
     </div>
   </section>
 </main>
+
+<!-- Aviso para que la gente sepa que debe bajar -->
+<div class="scroll-hint" aria-hidden="true">
+  Desliza
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+</div>
 
 <!-- Barra de navegación inferior -->
 <nav class="navbar" aria-label="Secciones">
@@ -649,6 +625,10 @@
     else { audio.pause(); musicBtn.classList.remove('playing'); }
   });
 
+  // ---------- "Desliza": se esconde en cuanto la persona baja ----------
+  const onScroll = () => document.body.classList.toggle('scrolled', window.scrollY > 60);
+  window.addEventListener('scroll', onScroll, {passive:true});
+
   // ---------- Cuenta regresiva (17 ene 2027, 9:00 AM hora RD, UTC-4) ----------
   const target = new Date('2027-01-17T09:00:00-04:00').getTime();
   const pad = n => String(n).padStart(2,'0');
@@ -676,7 +656,7 @@
   secs.forEach(s => s && navIo.observe(s));
 
   // ---------- Conexión con Google Sheets (Apps Script, termina en /exec) ----------
-  // La lista de quién va es PRIVADA: solo se guarda en la hoja. El muro solo muestra mensajes.
+  // La lista de quién va es PRIVADA: solo se guarda en la hoja.
   const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyDKHU-pWvjauYJi2i9qTqCxA0gv3iEY2A3AeOdY8iFJo9qW9GEVif2K1yFHEaTf931/exec';
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   async function send(fields){
@@ -728,16 +708,9 @@
       personas: attending ? $('fCount').value : '0',
       origen: origin
     })];
-    // El mensaje (opcional) va aparte al muro: solo nombre + mensaje, nunca si asiste ni sus datos
+    // El mensaje (opcional) se guarda aparte, en la pestaña "Muro" de la hoja
     const msg = $('fMsg').value.trim();
-    if (msg) {
-      const entry = {id:newId(), n:name.value.trim(), m:msg};
-      const list = load(); list.unshift(entry); localStorage.setItem(KEY, JSON.stringify(list));
-      render();
-      sends.push(send({tipo:'muro', id:entry.id, n:entry.n, m:entry.m}));
-      $('wallCta').style.display = 'none';
-      setTimeout(loadRemote, 3000);
-    }
+    if (msg) sends.push(send({tipo:'muro', id:newId(), n:name.value.trim(), m:msg}));
     await Promise.all(sends);
     const firstName = guest || name.value.trim().split(/\s+/)[0];
     setResultName(firstName);
@@ -747,41 +720,6 @@
     res.scrollIntoView({behavior:'smooth', block:'center'});
   });
 
-  // ---------- 12 · Muro de mensajes (público) ----------
-  const KEY = 'nlb-muro-2027';
-  let remote = [];
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function render(){
-    const ids = new Set(remote.map(x => x.id));
-    const mine = load().filter(x => !ids.has(x.id));   // los míos que aún no llegan a la hoja
-    const list = mine.concat(remote).filter(x => x && x.m);
-    const wall = $('wall');
-    if (!list.length){
-      wall.innerHTML = '<div class="empty">Toda gran historia comienza con alguien que decide compartirla.<br><b>Sé el primero en dejar tu mensaje.</b></div>';
-      return;
-    }
-    wall.innerHTML = list.map(x => `
-      <div class="msg">
-        <div class="avatar">${esc((String(x.n).trim()[0]||'?').toUpperCase())}</div>
-        <div><b>${esc(x.n)}</b><p>${esc(x.m)}</p></div>
-      </div>`).join('');
-  }
-  async function loadRemote(){
-    try {
-      const r = await fetch(SHEET_URL, {cache:'no-store', credentials:'omit'});
-      const data = await r.json();
-      if (Array.isArray(data)) {
-        remote = data.filter(x => x && x.m);
-        // Ya no guardamos lo que la hoja ya tiene
-        const ids = new Set(remote.map(x => x.id));
-        localStorage.setItem(KEY, JSON.stringify(load().filter(x => !ids.has(x.id))));
-        render();
-      }
-    } catch (err) { /* sin conexión con la hoja: se queda lo local */ }
-  }
-  render();
-  loadRemote();
 })();
 </script>
 </body>
