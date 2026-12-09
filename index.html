@@ -569,14 +569,14 @@
   const startMusic = () => audio.play().then(()=>musicBtn.classList.add('playing')).catch(()=>{ musicBtn.style.display='none'; });
 
   // ---------- Video de bienvenida (video/intro.mp4). Si no está, la invitación abre directo ----------
-  const VIDEO = 'video/intro.mp4';
+  const VIDEO = 'video/intro.mp4?v=2';
   const intro = $('intro'), introVideo = $('introVideo');
   let hasVideo = false;
   fetch(VIDEO, {method:'HEAD', cache:'no-store'})
     .then(r => {
       if (r.ok && /video/.test(r.headers.get('content-type') || '')) {
         hasVideo = true;
-        introVideo.poster = 'video/intro.jpg';
+        introVideo.poster = 'video/intro.jpg?v=2';
         introVideo.preload = 'auto';   // se va cargando mientras leen la portada
         introVideo.src = VIDEO;
       }
