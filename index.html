@@ -299,6 +299,27 @@
   .foot{font-size:.7rem;letter-spacing:.2em;color:var(--muted);margin-top:40px;text-transform:uppercase}
   .foot img{width:130px;margin:0 auto 14px;opacity:.9}
 
+  /* ---------- Video al abrir la invitación ---------- */
+  .intro{
+    position:fixed;inset:0;z-index:150;background:#000;display:none;
+    align-items:center;justify-content:center;transition:opacity .6s;
+  }
+  .intro.show{display:flex}
+  .intro.out{opacity:0;pointer-events:none}
+  .intro video{width:100%;height:100%;max-width:480px;object-fit:contain;background:#000}
+  .intro-skip{
+    position:absolute;right:max(16px,calc(50% - 224px));bottom:calc(24px + env(safe-area-inset-bottom));
+    border:1.5px solid rgba(255,255,255,.6);background:rgba(0,0,0,.45);color:#fff;
+    font:700 .78rem "Open Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;
+    padding:10px 18px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)
+  }
+  .intro-sound{
+    position:absolute;left:max(16px,calc(50% - 224px));bottom:calc(24px + env(safe-area-inset-bottom));
+    width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:rgba(0,0,0,.45);
+    display:grid;place-items:center;cursor:pointer
+  }
+  .intro-sound svg{width:20px;height:20px;stroke:#fff}
+
   /* ---------- Barra inferior + música ---------- */
   .navbar{
     position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,140%);
@@ -590,6 +611,11 @@
         </select>
         <input type="text" id="fOriginOther" class="hidden" maxlength="80" placeholder="Cuéntanos de dónde">
       </div>
+      <div>
+        <label for="fMsg">Deja tu mensaje <span class="opt">(opcional)</span></label>
+        <textarea id="fMsg" maxlength="300" placeholder="Para mí, No Le Bajes significa..."></textarea>
+        <p class="note" style="text-align:left;margin-top:6px">Tu mensaje y tu nombre aparecerán en el muro de la invitación. Tus datos y tu respuesta de asistencia no se publican.</p>
+      </div>
       <div class="error" id="rsvpError">Revisa los campos marcados en rojo.</div>
       <button class="btn" type="submit">Enviar confirmación</button>
       <p class="note">Tus datos serán utilizados para gestionar tu participación en el evento.</p>
@@ -626,19 +652,9 @@
       <div class="kicker">¿Qué significa para ti No Le Bajes?</div>
       <p class="lead">Cada persona tiene una historia, una motivación y una razón para seguir adelante. Queremos conocer la tuya. Comparte con nosotros una reflexión, una meta, una experiencia o aquello que te motiva a no rendirte.</p>
     </div>
-    <form id="wallForm" class="reveal d1" novalidate>
-      <div>
-        <label for="wName">Tu nombre</label>
-        <input type="text" id="wName" maxlength="60" placeholder="Tu nombre">
-      </div>
-      <div>
-        <label for="wMsg">Tu mensaje</label>
-        <textarea id="wMsg" maxlength="300" placeholder="Para mí, No Le Bajes significa..."></textarea>
-      </div>
-      <button class="btn" type="submit">Compartir mi mensaje</button>
-      <div class="form-ok" id="wallOk">¡Gracias! Tu mensaje ya está en el muro.</div>
-      <p class="note">Al publicar tu mensaje, aceptas que sea visible para los demás invitados.</p>
-    </form>
+    <div class="reveal d1" id="wallCta" style="margin-top:22px">
+      <a class="btn" href="#rsvp">Dejar mi mensaje al confirmar</a>
+    </div>
     <h3 class="wall-title reveal">Historias que nos inspiran a seguir</h3>
     <div class="wall" id="wall"></div>
   </section>
@@ -686,6 +702,15 @@
     </div>
   </section>
 </main>
+
+<!-- Video al abrir la invitación (pon el archivo en video/intro.mp4; si no existe, se salta solo) -->
+<div class="intro" id="intro" aria-label="Video de bienvenida">
+  <video id="introVideo" playsinline preload="metadata"></video>
+  <button class="intro-sound" id="introSound" type="button" aria-label="Activar o quitar el sonido">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+  </button>
+  <button class="intro-skip" id="introSkip" type="button">Saltar video ›</button>
+</div>
 
 <!-- Aviso para que la gente sepa que debe bajar -->
 <div class="scroll-hint" aria-hidden="true">
@@ -735,13 +760,45 @@
   const cover = $('cover');
   const audio = $('music');
   const musicBtn = $('musicBtn');
+  const startMusic = () => audio.play().then(()=>musicBtn.classList.add('playing')).catch(()=>{ musicBtn.style.display='none'; });
+
+  // ---------- Video de bienvenida (video/intro.mp4). Si no está, la invitación abre directo ----------
+  const VIDEO = 'video/intro.mp4';
+  const intro = $('intro'), introVideo = $('introVideo');
+  let hasVideo = false;
+  fetch(VIDEO, {method:'HEAD', cache:'no-store'})
+    .then(r => { if (r.ok && /video/.test(r.headers.get('content-type') || '')) { hasVideo = true; introVideo.src = VIDEO; } })
+    .catch(() => {});
+  let introDone = false;
+  function closeIntro(){
+    if (introDone) return; introDone = true;
+    introVideo.pause();
+    intro.classList.add('out');
+    setTimeout(() => { intro.classList.remove('show','out'); introVideo.removeAttribute('src'); introVideo.load(); }, 650);
+    startMusic();
+  }
+  function playIntro(){
+    intro.classList.add('show');
+    introVideo.muted = false;
+    // Con sonido, porque la persona acaba de tocar el botón; si el navegador no deja, sin sonido
+    introVideo.play().catch(() => { introVideo.muted = true; return introVideo.play(); }).catch(closeIntro);
+  }
+  introVideo.addEventListener('ended', closeIntro);
+  introVideo.addEventListener('error', closeIntro);
+  $('introSkip').addEventListener('click', closeIntro);
+  $('introSound').addEventListener('click', () => {
+    introVideo.muted = !introVideo.muted;
+    $('introSound').querySelector('.wave').style.opacity = introVideo.muted ? .2 : 1;
+  });
+
   $('openBtn').addEventListener('click', () => {
+    if (hasVideo) playIntro();
     cover.classList.add('opened');
     setTimeout(() => { cover.style.display = 'none'; }, 1050);
     document.body.classList.remove('locked');
     document.body.classList.add('open');
     window.scrollTo(0,0);
-    audio.play().then(()=>musicBtn.classList.add('playing')).catch(()=>{ musicBtn.style.display='none'; });
+    if (!hasVideo) startMusic();
   });
   musicBtn.addEventListener('click', () => {
     if (audio.paused){ audio.play(); musicBtn.classList.add('playing'); }
@@ -823,20 +880,30 @@
 
     const btn = form.querySelector('button[type=submit]');
     btn.disabled = true; btn.textContent = 'Enviando…';
-    await send({
+    const sends = [send({
       tipo:'rsvp', id:newId(),
       n:name.value.trim(), email:email.value.trim(), tel:phone.value.trim(),
       a: attending ? 'si' : 'no',
       personas: attending ? $('fCount').value : '0',
       origen: origin
-    });
+    })];
+    // El mensaje (opcional) va aparte al muro: solo nombre + mensaje, nunca si asiste ni sus datos
+    const msg = $('fMsg').value.trim();
+    if (msg) {
+      const entry = {id:newId(), n:name.value.trim(), m:msg};
+      const list = load(); list.unshift(entry); localStorage.setItem(KEY, JSON.stringify(list));
+      render();
+      sends.push(send({tipo:'muro', id:entry.id, n:entry.n, m:entry.m}));
+      $('wallCta').style.display = 'none';
+      setTimeout(loadRemote, 3000);
+    }
+    await Promise.all(sends);
     const firstName = guest || name.value.trim().split(/\s+/)[0];
     setResultName(firstName);
     form.style.display = 'none';
     const res = attending ? $('resultYes') : $('resultNo');
     res.classList.add('show');
     res.scrollIntoView({behavior:'smooth', block:'center'});
-    if (!$('wName').value) $('wName').value = name.value.trim();
   });
 
   // ---------- 12 · Muro de mensajes (público) ----------
@@ -874,26 +941,6 @@
   }
   render();
   loadRemote();
-
-  const wallForm = $('wallForm');
-  wallForm.addEventListener('submit', async e => {
-    e.preventDefault();
-    const wName = $('wName'), wMsg = $('wMsg');
-    const bad = mark(wName, !wName.value.trim()) | mark(wMsg, !wMsg.value.trim());
-    if (bad) { wallForm.querySelector('.invalid').focus(); return; }
-    const entry = {id:newId(), n:wName.value.trim(), m:wMsg.value.trim()};
-    const btn = wallForm.querySelector('button[type=submit]');
-    btn.disabled = true; btn.textContent = 'Publicando…';
-    const list = load(); list.unshift(entry); localStorage.setItem(KEY, JSON.stringify(list));
-    render();
-    await send({tipo:'muro', id:entry.id, n:entry.n, m:entry.m});
-    wMsg.value = '';
-    btn.disabled = false; btn.textContent = 'Compartir mi mensaje';
-    const ok = $('wallOk'); ok.style.display = 'block';
-    setTimeout(() => ok.style.display = 'none', 4000);
-    $('wall').scrollTop = 0;
-    setTimeout(loadRemote, 2500);
-  });
 })();
 </script>
 </body>
