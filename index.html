@@ -114,7 +114,7 @@
   .hero{
     min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
     background:var(--dark);overflow:hidden;
-    color:var(--white);padding-top:0;padding-bottom:calc(92px + env(safe-area-inset-bottom));
+    color:var(--white);padding-top:0;padding-bottom:calc(24px + env(safe-area-inset-bottom));
   }
   .hero > *{position:relative;z-index:1}
   .hero > .photo-space + .reveal{margin-top:auto}
@@ -259,12 +259,11 @@
     animation:bob 1.6s ease-in-out infinite;
   }
   .scroll-hint svg{width:18px;height:18px;stroke:var(--white)}
-  /* Celulares bajitos: la barra de abajo sale al empezar a bajar, para que se vea "Desliza" */
+  /* La barra de abajo sale al empezar a bajar; así "Desliza" nunca queda tapado (en ningún celular) */
+  body.open:not(.scrolled) .navbar{transform:translate(-50%,140%)}
   @media (max-height:760px){
-    .hero{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
     .countdown{margin:14px 0 10px}
     .cd{padding-top:9px;padding-bottom:9px}
-    body.open:not(.scrolled) .navbar{transform:translate(-50%,140%)}
   }
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 
