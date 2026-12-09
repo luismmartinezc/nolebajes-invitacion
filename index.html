@@ -306,7 +306,9 @@
   }
   .intro.show{display:flex}
   .intro.out{opacity:0;pointer-events:none}
-  .intro video{width:100%;height:100%;max-width:480px;object-fit:contain;background:#000}
+  .intro video{width:100%;height:100%;max-width:480px;object-fit:cover;background:#000 center/cover no-repeat}
+  .intro-bar{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 32px));height:3px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}
+  .intro-bar i{display:block;height:100%;width:0;background:var(--orange)}
   .intro-skip{
     position:absolute;right:max(16px,calc(50% - 224px));bottom:calc(24px + env(safe-area-inset-bottom));
     border:1.5px solid rgba(255,255,255,.6);background:rgba(0,0,0,.45);color:#fff;
@@ -706,6 +708,7 @@
 <!-- Video al abrir la invitación (pon el archivo en video/intro.mp4; si no existe, se salta solo) -->
 <div class="intro" id="intro" aria-label="Video de bienvenida">
   <video id="introVideo" playsinline preload="metadata"></video>
+  <div class="intro-bar" aria-hidden="true"><i id="introBar"></i></div>
   <button class="intro-sound" id="introSound" type="button" aria-label="Activar o quitar el sonido">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
   </button>
@@ -767,8 +770,18 @@
   const intro = $('intro'), introVideo = $('introVideo');
   let hasVideo = false;
   fetch(VIDEO, {method:'HEAD', cache:'no-store'})
-    .then(r => { if (r.ok && /video/.test(r.headers.get('content-type') || '')) { hasVideo = true; introVideo.src = VIDEO; } })
+    .then(r => {
+      if (r.ok && /video/.test(r.headers.get('content-type') || '')) {
+        hasVideo = true;
+        introVideo.poster = 'video/intro.jpg';
+        introVideo.preload = 'auto';   // se va cargando mientras leen la portada
+        introVideo.src = VIDEO;
+      }
+    })
     .catch(() => {});
+  introVideo.addEventListener('timeupdate', () => {
+    if (introVideo.duration) $('introBar').style.width = (introVideo.currentTime / introVideo.duration * 100) + '%';
+  });
   let introDone = false;
   function closeIntro(){
     if (introDone) return; introDone = true;
