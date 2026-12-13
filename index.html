@@ -76,6 +76,13 @@
   .hello{font-family:"Bebas Neue";font-size:2.6rem;letter-spacing:.03em;line-height:1}
   .cover-text{font-size:.92rem;line-height:1.65;color:var(--muted);margin:12px auto 22px;max-width:360px}
   .cover-text strong{display:block;color:var(--white);font-size:1rem;margin-bottom:8px}
+  /* Fecha de cierre de la invitación */
+  .deadline{display:inline-flex;align-items:center;gap:8px;margin:0 auto 20px;padding:8px 16px;border-radius:999px;
+    border:1.5px solid var(--orange);color:var(--white);font-size:.8rem;line-height:1.3;background:rgba(255,119,0,.12)}
+  .deadline svg{width:16px;height:16px;flex:none;stroke:var(--orange)}
+  .deadline b{color:var(--orange)}
+  #rsvp .deadline{color:var(--dark);margin:16px auto 0}
+  .closed-title{font-family:"Bebas Neue";font-size:3rem;letter-spacing:.03em;line-height:1;margin-bottom:6px}
 
   .title-big{font-size:4.6rem;line-height:.9;margin:2px 0 4px}
   .title-big .j{color:var(--orange);position:relative}
@@ -318,6 +325,8 @@
         <strong>Hay decisiones que pueden cambiar el rumbo de tu vida.</strong>
         Hoy queremos invitarte a vivir una experiencia que desafiará tu manera de pensar, fortalecerá tu carácter y te motivará a seguir adelante, incluso cuando el camino se haga difícil.
       </p>
+      <div class="deadline"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Esta invitación cierra el <b>23 de diciembre de 2026</b></span></div>
+      <br>
       <button class="btn pulse" id="openBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 4l8 8 8-8"/></svg>
         Abrir mi invitación
@@ -427,6 +436,7 @@
       <p class="lead"><b class="guest-inline"></b>Tu presencia es importante para nosotros.</p>
       <p class="lead">Nos encantaría que fueras parte de esta experiencia y compartieras con nosotros una mañana dedicada al crecimiento, la inspiración y la transformación personal.</p>
       <p class="lead">Por favor, confirma tu asistencia completando el siguiente formulario.</p>
+      <div class="deadline"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Las confirmaciones cierran el <b>23 de diciembre de 2026</b></span></div>
     </div>
     <form id="rsvpForm" class="reveal d1" novalidate>
       <div>
@@ -719,6 +729,22 @@
     res.scrollIntoView({behavior:'smooth', block:'center'});
   });
 
+
+  // ---------- Cierre: desde el 23 de diciembre de 2026 (hora de RD) la invitación ya no abre ----------
+  // Para ver cómo queda cerrada antes de esa fecha: ?cerrada=1
+  const CIERRE = new Date('2026-12-23T00:00:00-04:00').getTime();
+  if (Date.now() >= CIERRE || params.has('cerrada')) {
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    document.querySelector('#cover .cover-content').innerHTML = `
+      <small>Invitación personal</small>
+      <div class="closed-title">Invitación cerrada</div>
+      <p class="cover-text">
+        <strong>Gracias${guest ? ', ' + esc(guest) : ''}.</strong>
+        El período para confirmar asistencia a la Conferencia <b>No Le Bajes</b> cerró el 23 de diciembre de 2026.
+      </p>
+      <div class="closed-title" style="font-size:2rem">¡NO LE BA<span style="color:var(--orange)">J</span>ES!</div>`;
+    document.title = 'Invitación cerrada · Conferencia No Le Bajes';
+  }
 })();
 </script>
 </body>
