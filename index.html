@@ -325,7 +325,7 @@
         <strong>Hay decisiones que pueden cambiar el rumbo de tu vida.</strong>
         Hoy queremos invitarte a vivir una experiencia que desafiará tu manera de pensar, fortalecerá tu carácter y te motivará a seguir adelante, incluso cuando el camino se haga difícil.
       </p>
-      <div class="deadline"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Esta invitación cierra el <b>23 de diciembre de 2026</b></span></div>
+      <div class="deadline"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Esta invitación cierra el <b>30 de diciembre de 2026</b></span></div>
       <br>
       <button class="btn pulse" id="openBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 4l8 8 8-8"/></svg>
@@ -436,7 +436,7 @@
       <p class="lead"><b class="guest-inline"></b>Tu presencia es importante para nosotros.</p>
       <p class="lead">Nos encantaría que fueras parte de esta experiencia y compartieras con nosotros una mañana dedicada al crecimiento, la inspiración y la transformación personal.</p>
       <p class="lead">Por favor, confirma tu asistencia completando el siguiente formulario.</p>
-      <div class="deadline"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Las confirmaciones cierran el <b>23 de diciembre de 2026</b></span></div>
+      <div class="deadline"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Las confirmaciones cierran el <b>30 de diciembre de 2026</b></span></div>
     </div>
     <form id="rsvpForm" class="reveal d1" novalidate>
       <div>
@@ -730,9 +730,9 @@
   });
 
 
-  // ---------- Cierre: desde el 23 de diciembre de 2026 (hora de RD) la invitación ya no abre ----------
+  // ---------- Cierre: desde el 30 de diciembre de 2026 (hora de RD) la invitación ya no abre ----------
   // Para ver cómo queda cerrada antes de esa fecha: ?cerrada=1
-  const CIERRE = new Date('2026-12-23T00:00:00-04:00').getTime();
+  const CIERRE = new Date('2026-12-30T00:00:00-04:00').getTime();
   if (Date.now() >= CIERRE || params.has('cerrada')) {
     const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     document.querySelector('#cover .cover-content').innerHTML = `
@@ -740,7 +740,7 @@
       <div class="closed-title">Invitación cerrada</div>
       <p class="cover-text">
         <strong>Gracias${guest ? ', ' + esc(guest) : ''}.</strong>
-        El período para confirmar asistencia a la Conferencia <b>No Le Bajes</b> cerró el 23 de diciembre de 2026.
+        El período para confirmar asistencia a la Conferencia <b>No Le Bajes</b> cerró el 30 de diciembre de 2026.
       </p>
       <div class="closed-title" style="font-size:2rem">¡NO LE BA<span style="color:var(--orange)">J</span>ES!</div>`;
     document.title = 'Invitación cerrada · Conferencia No Le Bajes';
