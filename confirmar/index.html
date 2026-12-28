@@ -393,6 +393,10 @@
         <input type="tel" id="fPhone" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="809-000-0000">
       </div>
       <div>
+        <label for="fSeller">¿Quién te vendió la boleta?</label>
+        <input type="text" id="fSeller" maxlength="80" autocomplete="off" placeholder="Nombre de quien te la vendió">
+      </div>
+      <div>
         <span class="label">¿Podrás acompañarnos?</span>
         <div class="choice">
           <input type="radio" name="att" id="attYes" value="si" checked><label for="attYes">Sí, confirmo mi asistencia.</label>
@@ -609,6 +613,7 @@
     // Todo es obligatorio menos el mensaje
     bad = mark(email, !emailOk) || bad;
     bad = mark(phone, !phoneOk) || bad;
+    bad = mark($('fSeller'), !$('fSeller').value.trim()) || bad;
     $('rsvpError').style.display = bad ? 'block' : 'none';
     if (bad) { form.querySelector('.invalid').focus(); return; }
 
@@ -619,7 +624,7 @@
     const sends = [send({
       tipo:'confirmar', rol:'titular', id:newId(),
       n:name.value.trim(), email:email.value.trim(), tel:phone.value.trim(),
-      a: attending ? 'si' : 'no', m: msg
+      a: attending ? 'si' : 'no', vendedor: $('fSeller').value.trim(), m: msg
     })];
     await Promise.all(sends);
     const firstName = guest || name.value.trim().split(/\s+/)[0];
