@@ -81,16 +81,6 @@
     border:1.5px solid var(--orange);color:var(--white);font-size:.8rem;line-height:1.3;background:rgba(255,119,0,.12)}
   .deadline svg{width:16px;height:16px;flex:none;stroke:var(--orange)}
   .deadline b{color:var(--orange)}
-  /* Datos de cada acompañante */
-  .companion{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;
-    border:1.5px solid rgba(255,119,0,.45);background:rgba(255,119,0,.06)}
-  .companion-title{font-family:"Bebas Neue";font-size:1.35rem;letter-spacing:.05em;color:var(--dark)}
-  .result .companions-ok{font-size:.88rem;color:var(--ink-2);margin-top:6px}
-  .companion-head{display:flex;align-items:center;justify-content:space-between}
-  .companion-del{border:0;background:none;color:#b4532a;font:600 .78rem "Open Sans",sans-serif;cursor:pointer;padding:4px 2px;text-decoration:underline}
-  .btn.add-comp{align-self:flex-start;color:var(--dark);background:var(--white);border:2px solid var(--orange);box-shadow:none;padding:11px 20px;font-size:.8rem}
-  .btn.add-comp:hover{background:#fff3e8}
-  .add-comp svg{stroke:var(--orange)}
   #rsvp .deadline{color:var(--dark);margin:16px auto 0}
   .closed-title{font-family:"Bebas Neue";font-size:3rem;letter-spacing:.03em;line-height:1;margin-bottom:6px}
 
@@ -318,7 +308,7 @@
       <div class="hello">Hola<span id="helloName"></span>.</div>
       <p class="cover-text">
         <strong>Tu lugar en No Le Bajes te está esperando.</strong>
-        Conferencia <b>Los 4 pilares del éxito</b> con Ramón Tavárez · Domingo 17 de enero de 2027 · 9:00 a. m. · Hotel Catalonia, Santo Domingo. Confirma tu asistencia y la de tus acompañantes en menos de un minuto.
+        Conferencia <b>Los 4 pilares del éxito</b> con Ramón Tavárez · Domingo 17 de enero de 2027 · 9:00 a. m. · Hotel Catalonia, Santo Domingo. Confirma tu asistencia en menos de un minuto.
       </p>
       <button class="btn pulse" id="openBtn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
@@ -387,7 +377,7 @@
       <h2 class="h2" style="color:var(--dark)">Asegura tu <em>lugar</em></h2>
       <p class="lead"><b class="guest-inline"></b>Tu presencia es importante para nosotros.</p>
       <p class="lead">Nos encantaría que fueras parte de esta experiencia y compartieras con nosotros una mañana dedicada al crecimiento, la inspiración y la transformación personal.</p>
-      <p class="lead">Completa el formulario. Si vienes acompañado, toca <b>“Agregar acompañante”</b> y escribe sus datos.</p>
+      <p class="lead">Por favor, confirma tu asistencia completando el siguiente formulario.</p>
     </div>
     <form id="rsvpForm" class="reveal d1" novalidate>
       <div>
@@ -409,40 +399,6 @@
           <input type="radio" name="att" id="attNo" value="no"><label for="attNo">Lamentablemente, no podré asistir.</label>
         </div>
       </div>
-      <div class="companion hidden" id="comp1">
-        <div class="companion-head"><span class="companion-title">Acompañante 1</span><button type="button" class="companion-del" data-del="1">Quitar</button></div>
-        <div>
-          <label for="cName1">Nombre completo</label>
-          <input type="text" id="cName1" maxlength="80" autocomplete="off" placeholder="Nombre y apellido">
-        </div>
-        <div>
-          <label for="cEmail1">Correo electrónico</label>
-          <input type="email" id="cEmail1" maxlength="120" autocomplete="off" inputmode="email" placeholder="correo@ejemplo.com">
-        </div>
-        <div>
-          <label for="cPhone1">Número de teléfono</label>
-          <input type="tel" id="cPhone1" maxlength="30" autocomplete="off" inputmode="tel" placeholder="809-000-0000">
-        </div>
-      </div>
-      <div class="companion hidden" id="comp2">
-        <div class="companion-head"><span class="companion-title">Acompañante 2</span><button type="button" class="companion-del" data-del="2">Quitar</button></div>
-        <div>
-          <label for="cName2">Nombre completo</label>
-          <input type="text" id="cName2" maxlength="80" autocomplete="off" placeholder="Nombre y apellido">
-        </div>
-        <div>
-          <label for="cEmail2">Correo electrónico</label>
-          <input type="email" id="cEmail2" maxlength="120" autocomplete="off" inputmode="email" placeholder="correo@ejemplo.com">
-        </div>
-        <div>
-          <label for="cPhone2">Número de teléfono</label>
-          <input type="tel" id="cPhone2" maxlength="30" autocomplete="off" inputmode="tel" placeholder="809-000-0000">
-        </div>
-      </div>
-      <button type="button" class="btn ghost add-comp" id="addComp">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-        Agregar acompañante
-      </button>
       <div>
         <label for="fMsg">Deja tu mensaje <span class="opt">(opcional)</span></label>
         <textarea id="fMsg" maxlength="300" placeholder="Para mí, No Le Bajes significa..."></textarea>
@@ -639,29 +595,6 @@
 
   // ---------- 11 · Confirmación de asistencia (privada) ----------
   const form = $('rsvpForm');
-  const attInputs = [...document.querySelectorAll('input[name=att]')];
-  // Acompañantes: un bloque por cada persona extra (máximo 2)
-  const MAX_COMP = 2;
-  let nComp = 0;
-  const companions = () => $('attYes').checked ? nComp : 0;
-  const syncAtt = () => {
-    const yes = $('attYes').checked;
-    [1, 2].forEach(i => $('comp' + i).classList.toggle('hidden', !yes || i > nComp));
-    $('addComp').classList.toggle('hidden', !yes || nComp >= MAX_COMP);
-  };
-  attInputs.forEach(i => i.addEventListener('change', syncAtt));
-  $('addComp').addEventListener('click', () => {
-    nComp = Math.min(nComp + 1, MAX_COMP); syncAtt(); $('cName' + nComp).focus();
-  });
-  // Quitar un acompañante: si se quita el 1 y hay 2, los datos del 2 pasan al 1
-  document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
-    const k = +b.dataset.del;
-    for (let i = k; i < nComp; i++) ['cName','cEmail','cPhone'].forEach(f => {
-      $(f + i).value = $(f + (i + 1)).value; $(f + i).classList.remove('invalid');
-    });
-    ['cName','cEmail','cPhone'].forEach(f => { $(f + nComp).value = ''; $(f + nComp).classList.remove('invalid'); });
-    nComp--; syncAtt();
-  }));
   const mark = (el, bad) => { el.classList.toggle('invalid', bad); return bad; };
   form.querySelectorAll('input,select').forEach(el => el.addEventListener('input', () => el.classList.remove('invalid')));
 
@@ -676,32 +609,18 @@
     // Todo es obligatorio menos el mensaje
     bad = mark(email, !emailOk) || bad;
     bad = mark(phone, !phoneOk) || bad;
-    const comps = [];
-    for (let i = 1; i <= companions(); i++) {
-      const cn = $('cName' + i), ce = $('cEmail' + i), cp = $('cPhone' + i);
-      bad = mark(cn, !cn.value.trim()) || bad;
-      bad = mark(ce, !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ce.value.trim())) || bad;
-      bad = mark(cp, cp.value.replace(/\D/g,'').length < 7) || bad;
-      comps.push({n: cn.value.trim(), email: ce.value.trim(), tel: cp.value.trim()});
-    }
     $('rsvpError').style.display = bad ? 'block' : 'none';
     if (bad) { form.querySelector('.invalid').focus(); return; }
 
     const btn = form.querySelector('button[type=submit]');
     btn.disabled = true; btn.textContent = 'Enviando…';
-    // Todo va a la pestaña "Confirmar asistencia": una fila por persona
+    // Todo va a la pestaña "Confirmar asistencia"
     const msg = $('fMsg').value.trim();
     const sends = [send({
       tipo:'confirmar', rol:'titular', id:newId(),
       n:name.value.trim(), email:email.value.trim(), tel:phone.value.trim(),
       a: attending ? 'si' : 'no', m: msg
     })];
-    comps.forEach(c => sends.push(send({
-      tipo:'confirmar', rol:'acompanante', id:newId(), n:c.n, email:c.email, tel:c.tel,
-      a:'si', de:name.value.trim()
-    })));
-    if (comps.length) $('okLine').textContent = '✓ Tu asistencia y la de ' +
-      (comps.length === 1 ? 'tu acompañante' : 'tus ' + comps.length + ' acompañantes') + ' ha sido confirmada.';
     await Promise.all(sends);
     const firstName = guest || name.value.trim().split(/\s+/)[0];
     setResultName(firstName);
