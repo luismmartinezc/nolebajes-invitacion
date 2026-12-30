@@ -663,7 +663,7 @@
 
   // ---------- Conexión con Google Sheets (Apps Script, termina en /exec) ----------
   // La lista de quién va es PRIVADA: solo se guarda en la hoja.
-  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyDKHU-pWvjauYJi2i9qTqCxA0gv3iEY2A3AeOdY8iFJo9qW9GEVif2K1yFHEaTf931/exec';
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbytcqzDPGfjGyOaFeyTrIY8o3D2fr8rMlUao8ILeB68_WaAE53DiVg0-UV13BJsxNWq/exec';
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   async function send(fields){
     // no-cors: Google no deja leer la respuesta, pero la fila sí se guarda.
