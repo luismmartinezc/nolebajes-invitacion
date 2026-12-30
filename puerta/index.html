@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#050e05">
+<title>Entrada · Conferencia No Le Bajes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--dark:#050e05;--orange:#ff7700;--white:#fff;--muted:#b9c2b9}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--dark);color:var(--white);font-family:"Open Sans",sans-serif;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:28px 22px calc(28px + env(safe-area-inset-bottom));
+    transition:background .25s}
+  .logo{font-family:"Bebas Neue",sans-serif;font-size:2.1rem;letter-spacing:.04em;line-height:1}
+  .logo span{color:var(--orange)}
+  .tag{font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:var(--orange);font-weight:700;margin-top:6px}
+  .card{width:100%;max-width:420px;margin-top:28px}
+  .icon{width:120px;height:120px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.14)}
+  .icon svg{width:70px;height:70px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  h1{font-family:"Bebas Neue",sans-serif;font-size:3rem;line-height:1;letter-spacing:.02em}
+  .name{font-size:1.5rem;font-weight:700;margin-top:12px;line-height:1.25}
+  .detail{font-size:1rem;margin-top:10px;opacity:.92;line-height:1.5}
+  .count{margin-top:26px;font-size:.92rem;opacity:.85}
+  .count b{font-size:1.15rem}
+  .help{margin-top:26px;font-size:.9rem;color:var(--muted);line-height:1.6}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:26px;padding:15px 28px;border-radius:999px;
+    border:0;background:var(--orange);color:#fff;font:700 .95rem "Open Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+  .btn.light{background:rgba(255,255,255,.2)}
+  .spin{width:56px;height:56px;border:5px solid rgba(255,255,255,.2);border-top-color:var(--orange);border-radius:50%;
+    margin:0 auto 18px;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  body.ok{background:#0f7a2e}
+  body.warn{background:#b07800}
+  body.bad{background:#a3161a}
+  body.ok .tag,body.warn .tag,body.bad .tag,body.ok .logo span,body.warn .logo span,body.bad .logo span{color:#fff}
+  .hidden{display:none!important}
+  video{width:100%;border-radius:16px;margin-top:18px;background:#000;aspect-ratio:1/1;object-fit:cover}
+</style>
+</head>
+<body>
+  <div class="logo">NO LE BA<span>J</span>ES</div>
+  <div class="tag">Entrada al evento</div>
+  <div class="card" id="card"><div class="spin"></div></div>
+
+<script>
+(() => {
+  const API = 'https://script.google.com/macros/s/AKfycbyDKHU-pWvjauYJi2i9qTqCxA0gv3iEY2A3AeOdY8iFJo9qW9GEVif2K1yFHEaTf931/exec';
+  const KEY = 'nlb_puerta';
+  const card = document.getElementById('card');
+  const esc = t => String(t || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const icons = {
+    ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    warn: '<svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg>',
+    bad: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+    qr: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2M20 14v6h-6"/></svg>'
+  };
+  const params = new URLSearchParams(location.search);
+
+  // El enlace del equipo trae ?clave=...: se guarda en este celular y se quita de la barra
+  if (params.get('clave')) {
+    localStorage.setItem(KEY, params.get('clave'));
+    params.delete('clave');
+    history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : ''));
+  }
+  const clave = localStorage.getItem(KEY);
+  const codigo = (params.get('t') || '').trim();
+
+  const show = (tone, html) => {
+    document.body.className = tone || '';
+    card.innerHTML = html;
+  };
+  const countLine = r => r && r.total ? `<div class="count">Han llegado <b>${r.llegaron}</b> de <b>${r.total}</b> con entrada</div>` : '';
+
+  // Un invitado que escanea su propio QR solo ve su entrada; marcar la llegada es cosa del equipo
+  if (!clave) {
+    show('', codigo
+      ? `<div class="icon">${icons.qr}</div><h1>Esta es tu entrada</h1>
+         <p class="detail">Muestra este código QR en la puerta el día del evento.<br>Domingo 17 de enero de 2027 · 9:00 a. m.<br>Hotel Catalonia, Santo Domingo.</p>`
+      : `<div class="icon">${icons.qr}</div><h1>Solo para el equipo</h1>
+         <p class="detail">Esta página es para el equipo que recibe en la puerta.</p>`);
+    return;
+  }
+
+  // Escáner dentro de la página (Android/Chrome). En iPhone se usa la cámara normal.
+  const canScan = 'BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+  const scanBtn = canScan ? `<button class="btn" id="scanBtn">${icons.qr.replace('<svg', '<svg width="20" height="20" style="stroke:#fff;fill:none;stroke-width:2"')} Escanear</button>` : '';
+  const helpText = `<p class="help">Abre la <b>cámara</b> del celular, apunta al QR del invitado y toca el enlace que aparece.</p>`;
+
+  async function ask(t) {
+    const url = API + '?accion=puerta&k=' + encodeURIComponent(clave) + (t ? '&t=' + encodeURIComponent(t) : '') + '&_=' + Date.now();
+    const r = await fetch(url, {credentials:'omit'});
+    return r.json();
+  }
+
+  function render(r) {
+    if (!r || r.estado === 'clave') {
+      localStorage.removeItem(KEY);
+      show('bad', `<div class="icon">${icons.bad}</div><h1>Enlace del equipo no válido</h1>
+        <p class="detail">Abre otra vez el enlace de la pestaña “Acceso puerta” de la hoja.</p>`);
+      return;
+    }
+    const again = scanBtn ? scanBtn.replace('Escanear', 'Escanear otro') : '';
+    if (r.estado === 'listo') {
+      show('', `<div class="icon">${icons.qr}</div><h1>Listo para recibir</h1>${helpText}${scanBtn}${countLine(r)}`);
+    } else if (r.estado === 'ok') {
+      if (navigator.vibrate) navigator.vibrate(120);
+      show('ok', `<div class="icon">${icons.ok}</div><h1>¡Bienvenido!</h1>
+        <div class="name">${esc(r.nombre)}</div>
+        ${r.vendedor ? `<div class="detail">Boleta vendida por: ${esc(r.vendedor)}</div>` : ''}
+        ${again}${countLine(r)}`);
+    } else if (r.estado === 'repetido') {
+      if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+      show('warn', `<div class="icon">${icons.warn}</div><h1>Esta entrada ya se usó</h1>
+        <div class="name">${esc(r.nombre)}</div>
+        <div class="detail">Entró ${r.hora ? 'a las <b>' + esc(r.hora) + '</b>' : 'antes'}.</div>
+        ${again}${countLine(r)}`);
+    } else {
+      if (navigator.vibrate) navigator.vibrate([200, 80, 200]);
+      show('bad', `<div class="icon">${icons.bad}</div><h1>Código no válido</h1>
+        <p class="detail">Este QR no corresponde a ninguna entrada registrada.</p>${again}${countLine(r)}`);
+    }
+    const b = document.getElementById('scanBtn');
+    if (b) b.addEventListener('click', scan);
+  }
+
+  async function check(t) {
+    show('', '<div class="spin"></div><p class="detail">Verificando…</p>');
+    try { render(await ask(t)); }
+    catch (e) {
+      show('bad', `<div class="icon">${icons.bad}</div><h1>Sin conexión</h1>
+        <p class="detail">No se pudo verificar. Revisa el internet e inténtalo otra vez.</p>
+        <button class="btn" id="retry">Reintentar</button>`);
+      document.getElementById('retry').addEventListener('click', () => check(t));
+    }
+  }
+
+  async function scan() {
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); }
+    catch (e) { show('', `<div class="icon">${icons.qr}</div><h1>Sin permiso de cámara</h1>${helpText}`); return; }
+    document.body.className = '';
+    card.innerHTML = '<video playsinline muted></video><button class="btn light" id="stop">Cancelar</button>';
+    const video = card.querySelector('video');
+    video.srcObject = stream; await video.play();
+    const detector = new BarcodeDetector({formats:['qr_code']});
+    let done = false;
+    const stop = () => { done = true; stream.getTracks().forEach(tr => tr.stop()); };
+    document.getElementById('stop').addEventListener('click', () => { stop(); check(''); });
+    while (!done) {
+      try {
+        const codes = await detector.detect(video);
+        if (codes.length) {
+          stop();
+          let t = codes[0].rawValue;
+          try { t = new URL(t).searchParams.get('t') || t; } catch (e) {}
+          history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(t));
+          check(t);
+          return;
+        }
+      } catch (e) {}
+      await new Promise(r => setTimeout(r, 200));
+    }
+  }
+
+  check(codigo);
+})();
+</script>
+</body>
+</html>
