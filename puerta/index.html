@@ -41,6 +41,8 @@
   body.ok .tag,body.warn .tag,body.bad .tag,body.ok .logo span,body.warn .logo span,body.bad .logo span{color:#fff}
   .hidden{display:none!important}
   .sub{font-size:1.05rem;font-weight:700;margin-top:6px;letter-spacing:.02em}
+  .cupo{display:inline-block;margin-top:12px;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.92);color:#111;font-size:1.25rem}
+  .cupo b{font-size:1.45rem}
   .link{display:inline-block;margin-top:18px;color:#fff;font:600 .95rem "Open Sans",sans-serif;background:none;border:0;
     text-decoration:underline;cursor:pointer;opacity:.95}
   .list{width:100%;text-align:left;margin-top:16px;max-height:58vh;overflow:auto;border-radius:14px;background:rgba(255,255,255,.06)}
@@ -137,14 +139,16 @@
     } else if (r.estado === 'ok') {
       if (navigator.vibrate) navigator.vibrate(120);
       show('ok', `<div class="icon">${icons.ok}</div><h1>¡Puede entrar!</h1>
-        <div class="sub">${r.cupo > 1 ? `Persona <b>${r.entrada} de ${r.cupo}</b> con esta entrada` +
-          (r.cupo - r.entrada > 0 ? ` · quedan ${r.cupo - r.entrada}` : ' · ya entraron todos') : 'Entrada válida · primera vez que se escanea'}</div>
+        <div class="cupo">Válido por <b>${r.cupo || 1} ${(r.cupo || 1) > 1 ? 'personas' : 'persona'}</b></div>
+        <div class="sub">${r.cupo > 1 ? `Entra la persona <b>${r.entrada} de ${r.cupo}</b>` +
+          (r.cupo - r.entrada > 0 ? ` · ${r.cupo - r.entrada === 1 ? 'queda 1' : 'quedan ' + (r.cupo - r.entrada)}` : ' · ya entraron todos') : 'Entrada válida · primera vez que se escanea'}</div>
         <div class="name">${esc(r.nombre)}</div>
         ${r.vendedor ? `<div class="detail">Boleta vendida por: ${esc(r.vendedor)}</div>` : ''}
         ${again}${countLine(r)}${listBtn}`);
     } else if (r.estado === 'repetido') {
       if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
       show('warn', `<div class="icon">${icons.warn}</div><h1>No puede entrar</h1>
+        <div class="cupo">Válido por <b>${r.cupo || 1} ${(r.cupo || 1) > 1 ? 'personas' : 'persona'}</b></div>
         <div class="sub">${r.cupo > 1 ? `Ya entraron las ${r.cupo} personas de esta entrada` : 'Esta entrada ya se usó'}</div>
         <div class="name">${esc(r.nombre)}</div>
         <div class="detail">${r.cupo > 1 ? 'La última entró' : 'Ya entró'} ${r.hora ? 'a las <b>' + esc(r.hora) + '</b>' : 'antes'}.</div>
