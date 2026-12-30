@@ -40,6 +40,17 @@
   body.bad{background:#a3161a}
   body.ok .tag,body.warn .tag,body.bad .tag,body.ok .logo span,body.warn .logo span,body.bad .logo span{color:#fff}
   .hidden{display:none!important}
+  .sub{font-size:1.05rem;font-weight:700;margin-top:6px;letter-spacing:.02em}
+  .link{display:inline-block;margin-top:18px;color:#fff;font:600 .95rem "Open Sans",sans-serif;background:none;border:0;
+    text-decoration:underline;cursor:pointer;opacity:.95}
+  .list{width:100%;text-align:left;margin-top:16px;max-height:58vh;overflow:auto;border-radius:14px;background:rgba(255,255,255,.06)}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .row:last-child{border-bottom:0}
+  .row b{display:block;font-size:.98rem}
+  .row small{color:var(--muted);font-size:.8rem}
+  .row .h{color:var(--orange);font-weight:700;font-size:.9rem;white-space:nowrap}
+  .search{width:100%;margin-top:16px;padding:13px 16px;border-radius:12px;border:0;font:400 1rem "Open Sans",sans-serif}
+  .empty{padding:22px;color:var(--muted)}
   video{width:100%;border-radius:16px;margin-top:18px;background:#000;aspect-ratio:1/1;object-fit:cover}
 </style>
 </head>
@@ -93,7 +104,7 @@
   const helpText = `<p class="help">Abre la <b>cámara</b> del celular, apunta al QR del invitado y toca el enlace que aparece.</p>`;
 
   async function ask(t) {
-    const url = API + '?accion=puerta&k=' + encodeURIComponent(clave) + (t ? '&t=' + encodeURIComponent(t) : '') + '&_=' + Date.now();
+    const url = API + '?accion=puerta&k=' + encodeURIComponent(clave) + (t === 'LISTA' ? '&ver=lista' : t ? '&t=' + encodeURIComponent(t) : '') + '&_=' + Date.now();
     const r = await fetch(url, {credentials:'omit'});
     return r.json();
   }
@@ -106,27 +117,46 @@
       return;
     }
     const again = scanBtn ? scanBtn.replace('Escanear', 'Escanear otro') : '';
-    if (r.estado === 'listo') {
-      show('', `<div class="icon">${icons.qr}</div><h1>Listo para recibir</h1>${helpText}${scanBtn}${countLine(r)}`);
+    const listBtn = `<br><button class="link" id="listBtn">Ver los que ya entraron (${r.llegaron || 0})</button>`;
+    if (r.estado === 'lista') {
+      const rows = r.lista.map(x => `<div class="row" data-n="${esc(x.nombre.toLowerCase())}"><div><b>${esc(x.nombre)}</b>
+        ${x.vendedor ? `<small>Vendida por: ${esc(x.vendedor)}</small>` : ''}</div><span class="h">${esc(x.hora)}</span></div>`).join('');
+      show('', `<h1>Ya entraron</h1>${countLine(r)}
+        ${r.lista.length > 5 ? '<input class="search" id="q" type="search" placeholder="Buscar por nombre">' : ''}
+        <div class="list">${rows || '<div class="empty">Todavía no ha entrado nadie.</div>'}</div>
+        ${scanBtn}<br><button class="link" id="backBtn">Volver</button>`);
+      const q = document.getElementById('q');
+      if (q) q.addEventListener('input', () => {
+        const v = q.value.trim().toLowerCase();
+        card.querySelectorAll('.row').forEach(el => el.classList.toggle('hidden', !!v && !el.dataset.n.includes(v)));
+      });
+      document.getElementById('backBtn').addEventListener('click', () => check(''));
+    } else if (r.estado === 'listo') {
+      show('', `<div class="icon">${icons.qr}</div><h1>Listo para recibir</h1>${helpText}${scanBtn}${countLine(r)}${listBtn}`);
     } else if (r.estado === 'ok') {
       if (navigator.vibrate) navigator.vibrate(120);
-      show('ok', `<div class="icon">${icons.ok}</div><h1>¡Bienvenido!</h1>
+      show('ok', `<div class="icon">${icons.ok}</div><h1>¡Puede entrar!</h1>
+        <div class="sub">Entrada válida · primera vez que se escanea</div>
         <div class="name">${esc(r.nombre)}</div>
         ${r.vendedor ? `<div class="detail">Boleta vendida por: ${esc(r.vendedor)}</div>` : ''}
-        ${again}${countLine(r)}`);
+        ${again}${countLine(r)}${listBtn}`);
     } else if (r.estado === 'repetido') {
       if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
-      show('warn', `<div class="icon">${icons.warn}</div><h1>Esta entrada ya se usó</h1>
+      show('warn', `<div class="icon">${icons.warn}</div><h1>No puede entrar</h1>
+        <div class="sub">Esta entrada ya se usó</div>
         <div class="name">${esc(r.nombre)}</div>
-        <div class="detail">Entró ${r.hora ? 'a las <b>' + esc(r.hora) + '</b>' : 'antes'}.</div>
-        ${again}${countLine(r)}`);
+        <div class="detail">Ya entró ${r.hora ? 'a las <b>' + esc(r.hora) + '</b>' : 'antes'}.</div>
+        ${again}${countLine(r)}${listBtn}`);
     } else {
       if (navigator.vibrate) navigator.vibrate([200, 80, 200]);
-      show('bad', `<div class="icon">${icons.bad}</div><h1>Código no válido</h1>
-        <p class="detail">Este QR no corresponde a ninguna entrada registrada.</p>${again}${countLine(r)}`);
+      show('bad', `<div class="icon">${icons.bad}</div><h1>No puede entrar</h1>
+        <div class="sub">Código no válido</div>
+        <p class="detail">Este QR no corresponde a ninguna entrada registrada.</p>${again}${countLine(r)}${listBtn}`);
     }
     const b = document.getElementById('scanBtn');
     if (b) b.addEventListener('click', scan);
+    const lb = document.getElementById('listBtn');
+    if (lb) lb.addEventListener('click', () => check('LISTA'));
   }
 
   async function check(t) {
