@@ -86,7 +86,7 @@
     document.body.className = tone || '';
     card.innerHTML = html;
   };
-  const countLine = r => r && r.total ? `<div class="count">Han llegado <b>${r.llegaron}</b> de <b>${r.total}</b> con entrada</div>` : '';
+  const countLine = r => r && r.total ? `<div class="count">Han llegado <b>${r.llegaron}</b> de <b>${r.total}</b> personas con entrada</div>` : '';
 
   // Un invitado que escanea su propio QR solo ve su entrada; marcar la llegada es cosa del equipo
   if (!clave) {
@@ -120,6 +120,7 @@
     const listBtn = `<br><button class="link" id="listBtn">Ver los que ya entraron (${r.llegaron || 0})</button>`;
     if (r.estado === 'lista') {
       const rows = r.lista.map(x => `<div class="row" data-n="${esc(x.nombre.toLowerCase())}"><div><b>${esc(x.nombre)}</b>
+        ${x.cupo > 1 ? `<small>Entraron ${x.entraron} de ${x.cupo} personas</small>` : ''}
         ${x.vendedor ? `<small>Vendida por: ${esc(x.vendedor)}</small>` : ''}</div><span class="h">${esc(x.hora)}</span></div>`).join('');
       show('', `<h1>Ya entraron</h1>${countLine(r)}
         ${r.lista.length > 5 ? '<input class="search" id="q" type="search" placeholder="Buscar por nombre">' : ''}
@@ -136,16 +137,17 @@
     } else if (r.estado === 'ok') {
       if (navigator.vibrate) navigator.vibrate(120);
       show('ok', `<div class="icon">${icons.ok}</div><h1>¡Puede entrar!</h1>
-        <div class="sub">Entrada válida · primera vez que se escanea</div>
+        <div class="sub">${r.cupo > 1 ? `Persona <b>${r.entrada} de ${r.cupo}</b> con esta entrada` +
+          (r.cupo - r.entrada > 0 ? ` · quedan ${r.cupo - r.entrada}` : ' · ya entraron todos') : 'Entrada válida · primera vez que se escanea'}</div>
         <div class="name">${esc(r.nombre)}</div>
         ${r.vendedor ? `<div class="detail">Boleta vendida por: ${esc(r.vendedor)}</div>` : ''}
         ${again}${countLine(r)}${listBtn}`);
     } else if (r.estado === 'repetido') {
       if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
       show('warn', `<div class="icon">${icons.warn}</div><h1>No puede entrar</h1>
-        <div class="sub">Esta entrada ya se usó</div>
+        <div class="sub">${r.cupo > 1 ? `Ya entraron las ${r.cupo} personas de esta entrada` : 'Esta entrada ya se usó'}</div>
         <div class="name">${esc(r.nombre)}</div>
-        <div class="detail">Ya entró ${r.hora ? 'a las <b>' + esc(r.hora) + '</b>' : 'antes'}.</div>
+        <div class="detail">${r.cupo > 1 ? 'La última entró' : 'Ya entró'} ${r.hora ? 'a las <b>' + esc(r.hora) + '</b>' : 'antes'}.</div>
         ${again}${countLine(r)}${listBtn}`);
     } else {
       if (navigator.vibrate) navigator.vibrate([200, 80, 200]);
