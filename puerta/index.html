@@ -53,7 +53,12 @@
   .row .h{color:var(--orange);font-weight:700;font-size:.9rem;white-space:nowrap}
   .search{width:100%;margin-top:16px;padding:13px 16px;border-radius:12px;border:0;font:400 1rem "Open Sans",sans-serif}
   .empty{padding:22px;color:var(--muted)}
-  video{width:100%;border-radius:16px;margin-top:18px;background:#000;aspect-ratio:1/1;object-fit:cover}
+  .login{margin-top:8px}
+  .login .search{margin-top:12px;color:#111}
+  .err{min-height:1.4em;margin-top:12px;color:#ffb3b3;font-weight:600;font-size:.92rem}
+  .cam{position:relative;margin-top:16px;border-radius:16px;overflow:hidden}
+  video{width:100%;border-radius:16px;background:#000;aspect-ratio:1/1;object-fit:cover;display:block}
+  .frame{position:absolute;inset:16%;border:4px solid var(--orange);border-radius:18px;box-shadow:0 0 0 999px rgba(0,0,0,.28);pointer-events:none}
 </style>
 </head>
 <body>
@@ -75,13 +80,12 @@
   };
   const params = new URLSearchParams(location.search);
 
-  // El enlace del equipo trae ?clave=...: se guarda en este celular y se quita de la barra
-  if (params.get('clave')) {
-    localStorage.setItem(KEY, params.get('clave'));
+  // Los enlaces viejos con ?clave= ya no sirven: ahora se entra con usuario y contraseña
+  if (params.has('clave')) {
     params.delete('clave');
     history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : ''));
   }
-  const clave = localStorage.getItem(KEY);
+  let clave = localStorage.getItem(KEY);
   const codigo = (params.get('t') || '').trim();
 
   const show = (tone, html) => {
@@ -90,20 +94,62 @@
   };
   const countLine = r => r && r.total ? `<div class="count">Han llegado <b>${r.llegaron}</b> de <b>${r.total}</b> personas con entrada</div>` : '';
 
-  // Un invitado que escanea su propio QR solo ve su entrada; marcar la llegada es cosa del equipo
+  // Inicio de sesión del equipo de la puerta (usuario y contraseña; se revisan en el servidor)
+  function login(msg) {
+    document.body.className = '';
+    card.innerHTML = `<h1>Equipo de la puerta</h1>
+      <p class="detail">Inicia sesión para recibir y escanear las entradas.</p>
+      <form class="login" id="loginForm" autocomplete="on">
+        <input class="search" id="lUser" name="username" autocomplete="username" placeholder="Usuario" autocapitalize="none" required>
+        <input class="search" id="lPass" name="password" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+        <div class="err" id="lErr">${esc(msg || '')}</div>
+        <button class="btn" type="submit" id="lBtn">Entrar</button>
+      </form>`;
+    const f = document.getElementById('loginForm');
+    document.getElementById('lUser').focus();
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = document.getElementById('lBtn'), err = document.getElementById('lErr');
+      btn.disabled = true; btn.textContent = 'Entrando…'; err.textContent = '';
+      try {
+        const body = new URLSearchParams({accion: 'login', u: document.getElementById('lUser').value.trim(),
+          p: document.getElementById('lPass').value});
+        const r = await (await fetch(API, {method: 'POST', credentials: 'omit', body})).json();
+        if (r.ok && r.k) { clave = r.k; localStorage.setItem(KEY, r.k); check(codigo); return; }
+        err.textContent = 'Usuario o contraseña incorrectos.';
+      } catch (x) { err.textContent = 'No se pudo conectar. Revisa el internet.'; }
+      btn.disabled = false; btn.textContent = 'Entrar';
+    });
+  }
+  function logout() { localStorage.removeItem(KEY); clave = null; login('Sesión cerrada.'); }
+
+  // Sin sesión: un invitado que escanea su propio QR solo ve su entrada; el equipo inicia sesión
   if (!clave) {
-    show('', codigo
-      ? `<div class="icon">${icons.qr}</div><h1>Esta es tu entrada</h1>
-         <p class="detail">Muestra este código QR en la puerta el día del evento.<br>Domingo 17 de enero de 2027 · 9:00 a. m.<br>Hotel Catalonia, Santo Domingo.</p>`
-      : `<div class="icon">${icons.qr}</div><h1>Solo para el equipo</h1>
-         <p class="detail">Esta página es para el equipo que recibe en la puerta.</p>`);
+    if (codigo) {
+      show('', `<div class="icon">${icons.qr}</div><h1>Esta es tu entrada</h1>
+         <p class="detail">Muestra este código QR en la puerta el día del evento.<br>Domingo 17 de enero de 2027 · 9:00 a. m.<br>Hotel Catalonia, Santo Domingo.</p>
+         <button class="link" id="staff">Soy del equipo de la puerta</button>`);
+      document.getElementById('staff').addEventListener('click', () => login());
+    } else login();
     return;
   }
 
-  // Escáner dentro de la página (Android/Chrome). En iPhone se usa la cámara normal.
-  const canScan = 'BarcodeDetector' in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
-  const scanBtn = canScan ? `<button class="btn" id="scanBtn">${icons.qr.replace('<svg', '<svg width="20" height="20" style="stroke:#fff;fill:none;stroke-width:2"')} Escanear</button>` : '';
-  const helpText = `<p class="help">Abre la <b>cámara</b> del celular, apunta al QR del invitado y toca el enlace que aparece.</p>`;
+  // Escáner dentro de la página con la cámara del celular (Android y iPhone)
+  const canScan = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const scanBtn = canScan ? `<button class="btn" id="scanBtn">${icons.qr.replace('<svg', '<svg width="20" height="20" style="stroke:#fff;fill:none;stroke-width:2"')} Escanear código</button>` : '';
+  const helpText = canScan
+    ? `<p class="help">Toca <b>Escanear código</b> y apunta la cámara al QR del invitado.</p>`
+    : `<p class="help">Abre la <b>cámara</b> del celular, apunta al QR del invitado y toca el enlace que aparece.</p>`;
+  // Lector de QR para los celulares que no traen uno (iPhone): se carga solo la primera vez que se escanea
+  let jsqr = null;
+  const cargarLector = () => jsqr || (jsqr = new Promise((ok, no) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js';
+    sc.integrity = 'sha384-hStSInNIZ8ljtOVrmrgf7zdHMapaLBWoSnPTtF0nzsybp4+LuhDz6sHuEVpWIX8o';
+    sc.crossOrigin = 'anonymous';
+    sc.onload = () => ok(window.jsQR); sc.onerror = () => { jsqr = null; no(); };
+    document.head.appendChild(sc);
+  }));
 
   async function ask(t) {
     const url = API + '?accion=puerta&k=' + encodeURIComponent(clave) + (t === 'LISTA' ? '&ver=lista' : t ? '&t=' + encodeURIComponent(t) : '') + '&_=' + Date.now();
@@ -113,9 +159,8 @@
 
   function render(r) {
     if (!r || r.estado === 'clave') {
-      localStorage.removeItem(KEY);
-      show('bad', `<div class="icon">${icons.bad}</div><h1>Enlace del equipo no válido</h1>
-        <p class="detail">Abre otra vez el enlace de la pestaña “Acceso puerta” de la hoja.</p>`);
+      localStorage.removeItem(KEY); clave = null;
+      login('Tu sesión venció. Inicia sesión otra vez.');
       return;
     }
     const again = scanBtn ? scanBtn.replace('Escanear', 'Escanear otro') : '';
@@ -135,7 +180,8 @@
       });
       document.getElementById('backBtn').addEventListener('click', () => check(''));
     } else if (r.estado === 'listo') {
-      show('', `<div class="icon">${icons.qr}</div><h1>Listo para recibir</h1>${helpText}${scanBtn}${countLine(r)}${listBtn}`);
+      show('', `<div class="icon">${icons.qr}</div><h1>Listo para recibir</h1>${helpText}${scanBtn}${countLine(r)}${listBtn}
+        <br><button class="link" id="outBtn">Cerrar sesión</button>`);
     } else if (r.estado === 'ok') {
       if (navigator.vibrate) navigator.vibrate(120);
       show('ok', `<div class="icon">${icons.ok}</div><h1>¡Puede entrar!</h1>
@@ -163,6 +209,8 @@
     if (b) b.addEventListener('click', scan);
     const lb = document.getElementById('listBtn');
     if (lb) lb.addEventListener('click', () => check('LISTA'));
+    const ob = document.getElementById('outBtn');
+    if (ob) ob.addEventListener('click', logout);
   }
 
   async function check(t) {
@@ -178,29 +226,62 @@
 
   async function scan() {
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); }
-    catch (e) { show('', `<div class="icon">${icons.qr}</div><h1>Sin permiso de cámara</h1>${helpText}`); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false}); }
+    catch (e) {
+      show('', `<div class="icon">${icons.qr}</div><h1>Sin permiso de cámara</h1>
+        <p class="help">Permite el uso de la cámara para esta página (en el candado de la barra de direcciones o en Ajustes) y toca Reintentar.</p>
+        <button class="btn" id="scanBtn">Reintentar</button><br><button class="link" id="backBtn">Volver</button>`);
+      document.getElementById('scanBtn').addEventListener('click', scan);
+      document.getElementById('backBtn').addEventListener('click', () => check(''));
+      return;
+    }
     document.body.className = '';
-    card.innerHTML = '<video playsinline muted></video><button class="btn light" id="stop">Cancelar</button>';
+    card.innerHTML = `<h1>Escanea la entrada</h1><p class="help" style="margin-top:8px">Apunta al código QR del invitado</p>
+      <div class="cam"><video playsinline muted autoplay></video><div class="frame"></div></div>
+      <button class="btn light" id="stop">Cancelar</button>`;
     const video = card.querySelector('video');
-    video.srcObject = stream; await video.play();
-    const detector = new BarcodeDetector({formats:['qr_code']});
+    video.srcObject = stream;
+    try { await video.play(); } catch (e) {}
     let done = false;
     const stop = () => { done = true; stream.getTracks().forEach(tr => tr.stop()); };
     document.getElementById('stop').addEventListener('click', () => { stop(); check(''); });
+
+    let leer;
+    if ('BarcodeDetector' in window) {
+      const det = new BarcodeDetector({formats: ['qr_code']});
+      leer = async () => { const c = await det.detect(video); return c.length ? c[0].rawValue : ''; };
+    } else {
+      let lib;
+      try { lib = await cargarLector(); }
+      catch (e) { stop(); show('bad', `<div class="icon">${icons.bad}</div><h1>Sin conexión</h1>
+        <p class="detail">No se pudo abrir el lector. Revisa el internet.</p><button class="btn" id="scanBtn">Reintentar</button>`);
+        document.getElementById('scanBtn').addEventListener('click', scan); return; }
+      const cv = document.createElement('canvas'), ctx = cv.getContext('2d', {willReadFrequently: true});
+      leer = async () => {
+        const w = video.videoWidth, h = video.videoHeight;
+        if (!w || !h) return '';
+        const k = Math.min(1, 640 / Math.max(w, h));
+        cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        ctx.drawImage(video, 0, 0, cv.width, cv.height);
+        const img = ctx.getImageData(0, 0, cv.width, cv.height);
+        const r = lib(img.data, cv.width, cv.height, {inversionAttempts: 'dontInvert'});
+        return r ? r.data : '';
+      };
+    }
     while (!done) {
       try {
-        const codes = await detector.detect(video);
-        if (codes.length) {
+        const raw = await leer();
+        if (raw) {
           stop();
-          let t = codes[0].rawValue;
-          try { t = new URL(t).searchParams.get('t') || t; } catch (e) {}
+          if (navigator.vibrate) navigator.vibrate(40);
+          let t = raw;
+          try { t = new URL(raw).searchParams.get('t') || raw; } catch (e) {}
           history.replaceState(null, '', location.pathname + '?t=' + encodeURIComponent(t));
           check(t);
           return;
         }
       } catch (e) {}
-      await new Promise(r => setTimeout(r, 200));
+      await new Promise(r => setTimeout(r, 150));
     }
   }
 
