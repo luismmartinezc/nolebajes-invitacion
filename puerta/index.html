@@ -123,17 +123,6 @@
   }
   function logout() { localStorage.removeItem(KEY); clave = null; login('Sesión cerrada.'); }
 
-  // Sin sesión: un invitado que escanea su propio QR solo ve su entrada; el equipo inicia sesión
-  if (!clave) {
-    if (codigo) {
-      show('', `<div class="icon">${icons.qr}</div><h1>Esta es tu entrada</h1>
-         <p class="detail">Muestra este código QR en la puerta el día del evento.<br>Domingo 17 de enero de 2027 · 9:00 a. m.<br>Hotel Catalonia, Santo Domingo.</p>
-         <button class="link" id="staff">Soy del equipo de la puerta</button>`);
-      document.getElementById('staff').addEventListener('click', () => login());
-    } else login();
-    return;
-  }
-
   // Escáner dentro de la página con la cámara del celular (Android y iPhone)
   const canScan = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   const scanBtn = canScan ? `<button class="btn" id="scanBtn">${icons.qr.replace('<svg', '<svg width="20" height="20" style="stroke:#fff;fill:none;stroke-width:2"')} Escanear código</button>` : '';
@@ -285,8 +274,19 @@
     }
   }
 
-  check(codigo);
+  // Sin sesión: un invitado que escanea su propio QR solo ve su entrada; el equipo inicia sesión
+  if (!clave) {
+    if (codigo) {
+      show('', `<div class="icon">${icons.qr}</div><h1>Esta es tu entrada</h1>
+         <p class="detail">Muestra este código QR en la puerta el día del evento.<br>Domingo 17 de enero de 2027 · 9:00 a. m.<br>Hotel Catalonia, Santo Domingo.</p>
+         <button class="link" id="staff">Soy del equipo de la puerta</button>`);
+      document.getElementById('staff').addEventListener('click', () => login());
+    } else login();
+  } else {
+    check(codigo);
+  }
 })();
+
 </script>
 </body>
 </html>
